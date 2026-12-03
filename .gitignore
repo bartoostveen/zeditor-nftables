@@ -1,0 +1,10 @@
+/.envrc
+/.direnv
+/result*
+/repl-result*
+/build
+*.so
+node_modules/
+.dev/
+/grammars
+/grammar-repo

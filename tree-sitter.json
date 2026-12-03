@@ -1,0 +1,40 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "nftables",
+      "camelcase": "NFTables",
+      "title": "nftables",
+      "scope": "source.nftables",
+      "file-types": ["nftables", "nft"],
+      "injection-regex": "^nftables$",
+      "class-name": "TreeSitterNftables"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "nftables plugin for the Zed editor",
+    "authors": [
+      {
+        "name": "Bart Oostveen",
+        "email": "bart@bartoostveen.nl",
+        "url": "https://bartoostveen.nl"
+      }
+    ],
+    "links": {
+      "repository": "https://git.bartoostveen.nl/bart/zeditor-nftables",
+      "funding": ""
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": false,
+    "java": false,
+    "node": false,
+    "python": false,
+    "rust": false,
+    "swift": false,
+    "zig": false
+  }
+}

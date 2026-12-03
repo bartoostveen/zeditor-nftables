@@ -1,0 +1,39 @@
+#!/usr/sbin/nft -f
+
+flush ruleset
+
+define lan = 192.168.1.0/24
+define wan_if = "eth0"
+
+table inet filter {
+	set blocked_v4 {
+		type ipv4_addr
+		flags interval
+		elements = { 203.0.113.0/24, 198.51.100.7 }
+	}
+
+	chain input {
+		type filter hook input priority 0; policy drop;
+
+		ct state established,related accept
+		ct state invalid drop
+		iif lo accept
+		iifname $wan_if ip saddr @blocked_v4 drop
+
+		ip6 nexthdr icmpv6 icmpv6 type { echo-request, nd-neighbor-solicit } accept
+		ip saddr $lan tcp dport { 22, 80, 443 } ct state new log prefix "ssh: " counter accept
+		tcp dport 1024-65535 limit rate 10/second burst 5 packets accept
+		ether saddr aa:bb:cc:dd:ee:ff accept
+	}
+
+	chain forward {
+		type filter hook forward priority 0; policy drop;
+	}
+}
+
+table ip nat {
+	chain postrouting {
+		type nat hook postrouting priority 100;
+		oifname $wan_if masquerade
+	}
+}

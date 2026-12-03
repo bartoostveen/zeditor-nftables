@@ -1,0 +1,32 @@
+{
+  "name": "tree-sitter-nftables",
+  "version": "0.1.0",
+  "description": "nftables plugin for the Zed editor",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://git.bartoostveen.nl/bart/zeditor-nftables.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Bart Oostveen",
+    "email": "bart@bartoostveen.nl",
+    "url": "https://bartoostveen.nl"
+  },
+  "keywords": [
+    "incremental",
+    "parsing",
+    "tree-sitter",
+    "nftables"
+  ],
+  "files": [
+    "grammar.js",
+    "tree-sitter.json",
+    "queries/*",
+    "src/**"
+  ],
+  "devDependencies": {
+    "tree-sitter": "^0.25.0",
+    "tree-sitter-cli": "^0.27.1"
+  }
+}

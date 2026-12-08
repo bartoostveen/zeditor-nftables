@@ -147,7 +147,7 @@
                   tree-sitter generate
                   git init -q
                   git add -A
-                  git -c user.name=dev -c user.email=dev@localhost commit -q -m dev
+                  git -c commit.gpgsign=false -c user.name=dev -c user.email=dev@localhost commit -q -m dev
                 )
                 rev="$(git -C "$repo" rev-parse HEAD)"
 

@@ -4,8 +4,12 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    systems.url = "github:nix-systems/default";
-
+    bart-packages = {
+      url = "git+https://git.bartoostveen.nl/bart/nix-packages.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.treefmt-nix.follows = "treefmt-nix";
+    };
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -28,6 +32,7 @@
       perSystem =
         {
           self',
+          inputs',
           pkgs,
           ...
         }:
@@ -41,6 +46,15 @@
             programs.prettier.enable = true;
             settings.formatter.prettier.excludes = [ "pnpm-lock.yaml" ];
             programs.clang-tidy.enable = true;
+            settings.formatter.markdownlint = {
+              command = pkgs.markdownlint-cli2;
+              options = [ "--fix" ];
+              includes = [ "*.md" ];
+              excludes = [
+                "CHANGELOG.md"
+                "changelog.d/**"
+              ];
+            };
           };
 
           packages = {
@@ -49,11 +63,64 @@
 
               tree-sitter.buildGrammar {
                 language = "nftables";
-                version = "0.1.0";
+                version = "1.0.0";
                 src = ./.;
               }
             ) { };
-            wasi-sdk = pkgs.callPackage ./wasi-sdk.nix { };
+            inherit (inputs'.bart-packages.packages) wasi-sdk;
+            towncrier-build = pkgs.writeShellApplication {
+              name = "towncrier-build";
+              runtimeInputs = [ pkgs.python3Packages.towncrier ];
+              text = ''
+                version=$(nix eval --raw .#default.version)
+                towncrier build --version "$version" --yes --date "$(date +%Y-%m-%d)" "$@"
+              '';
+            };
+            get-changelog = pkgs.writeShellApplication {
+              name = "get-changelog";
+              runtimeInputs = [
+                pkgs.coreutils
+                pkgs.git
+              ];
+              text = ''
+                git diff HEAD~3 HEAD -- CHANGELOG.md | grep '^[+]' | sed 's/^+//' | tail -n +3
+              '';
+            };
+            tag-release = pkgs.writeShellApplication {
+              name = "tag-release";
+              runtimeInputs = [
+                pkgs.git
+                pkgs.jq
+                pkgs.yq
+                pkgs.moreutils
+                self'.packages.towncrier-build
+              ];
+              text = ''
+                towncrier-build
+
+                version=$(nix eval --raw .#default.version)
+
+                jq ".version = \"$version\"" package.json | sponge package.json
+                jq ".metadata.version = \"$version\"" tree-sitter.json | sponge tree-sitter.json
+                tomlq -t ".version = \"$version\"" extension.toml | sponge extension.toml
+
+                nix fmt
+                git add .
+                git commit -m "chore: Release $version"
+                commit=$(git rev-parse HEAD)
+                tomlq -t ".grammars.nftables.repository = \"https://git.bartoostveen.nl/bart/zeditor-nftables\" | .grammars.nftables.rev = \"$commit\"" extension.toml | sponge extension.toml
+
+                git add .
+                git commit -m "chore: point nftables grammar to release commit of $version"
+                commit=$(git rev-parse HEAD)
+                git tag "v$version" -m "Release $version" "$@"
+
+                git revert --no-commit "$commit"
+                git commit -m "chore: point nftables grammar to development tree"
+
+                git diff HEAD~3
+              '';
+            };
             run-editor = pkgs.writeShellApplication {
               name = "run-editor";
               runtimeInputs = [
@@ -107,9 +174,9 @@
               pkgs.tree-sitter
               pkgs.pnpm_12
               pkgs.nodejs_26
-              pkgs.node-gyp
-              pkgs.python314
+              pkgs.python3Packages.towncrier
               self'.packages.run-editor
+              self'.packages.tag-release
             ];
           };
         };

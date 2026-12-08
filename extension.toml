@@ -8,5 +8,5 @@ repository = "https://git.bartoostveen.nl/bart/zeditor-nftables"
 snippets = "./snippets/nftables.json"
 
 [grammars.nftables]
-repository = "https://git.bartoostveen.nl/bart/zeditor-nftables"
-rev = "b9a646c64f4123d956b0f9e2afdfd0bc1f9a6c03"
+repository = "file://."
+rev = "HEAD"

@@ -11,3 +11,5 @@ brackets = [
 ]
 tab_size = 4
 hard_tabs = false
+word_characters = ["-", "$", "@"]
+completion_query_characters = ["-"]

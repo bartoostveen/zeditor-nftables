@@ -151,8 +151,8 @@
                 )
                 rev="$(git -C "$repo" rev-parse HEAD)"
 
-                rm -rf "$stage/languages"
-                cp -r --no-preserve=mode "$root/languages" "$root/extension.toml" "$stage/"
+                rm -rf "$stage/languages" "$stage/snippets"
+                cp -r --no-preserve=mode "$root/languages" "$root/snippets" "$root/extension.toml" "$stage/"
                 sed -i \
                   -e "s|^repository = \"file://[.]\"|repository = \"file://$repo\"|" \
                   -e "s|^rev = .*|rev = \"$rev\"|" \

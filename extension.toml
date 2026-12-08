@@ -5,6 +5,7 @@ schema_version = 1
 authors = ["Bart Oostveen <bart@bartoostveen.nl>"]
 description = "nftables plugin for the Zed editor"
 repository = "https://git.bartoostveen.nl/bart/zeditor-nftables"
+snippets = "./snippets/nftables.json"
 
 [grammars.nftables]
 repository = "file://."

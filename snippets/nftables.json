@@ -1,0 +1,250 @@
+{
+  "Nftables Script Header": {
+    "prefix": "shebang",
+    "body": ["#!/usr/sbin/nft -f", "", "flush ruleset", "", "$0"],
+    "description": "Nftables script shebang and flush ruleset header"
+  },
+  "Flush Ruleset": {
+    "prefix": "flush ruleset",
+    "body": ["flush ruleset", "$0"],
+    "description": "Clear the active ruleset before loading rules"
+  },
+  "Define Variable": {
+    "prefix": "define",
+    "body": ["define ${1:name} = ${2:value}", "$0"],
+    "description": "Define an nftables variable"
+  },
+  "Redefine Variable": {
+    "prefix": "redefine",
+    "body": ["redefine ${1:name} = ${2:value}", "$0"],
+    "description": "Redefine an existing nftables variable"
+  },
+  "Undefine Variable": {
+    "prefix": "undefine",
+    "body": ["undefine ${1:name}", "$0"],
+    "description": "Undefine an nftables variable"
+  },
+  "Include File": {
+    "prefix": "include",
+    "body": ["include \"${1:/etc/nftables/*.nft}\"", "$0"],
+    "description": "Include another nftables configuration file"
+  },
+  "Table": {
+    "prefix": "table",
+    "body": ["table ${1:inet} ${2:filter} {", "\t$0", "}"],
+    "description": "Define an nftables table (ip, ip6, inet, arp, bridge, netdev)"
+  },
+  "Chain (Base)": {
+    "prefix": "chain",
+    "body": [
+      "chain ${1:input} {",
+      "\ttype ${2:filter} hook ${3:input} priority ${4:filter}; policy ${5:drop};",
+      "\t$0",
+      "}"
+    ],
+    "description": "Define a base chain with type, hook, priority, and policy"
+  },
+  "Chain (Regular)": {
+    "prefix": "chain-regular",
+    "body": ["chain ${1:custom_chain} {", "\t$0", "}"],
+    "description": "Define a regular (non-hook) chain for jump/goto targets"
+  },
+  "Chain (NAT)": {
+    "prefix": "chain-nat",
+    "body": [
+      "chain ${1:postrouting} {",
+      "\ttype nat hook ${2:postrouting} priority srcnat; policy accept;",
+      "\t$0",
+      "}"
+    ],
+    "description": "Define a NAT base chain"
+  },
+  "Chain (Ingress/Netdev)": {
+    "prefix": "chain-ingress",
+    "body": [
+      "chain ${1:ingress} {",
+      "\ttype filter hook ingress device \"${2:eth0}\" priority filter; policy ${3:accept};",
+      "\t$0",
+      "}"
+    ],
+    "description": "Define a netdev ingress base chain bound to a device"
+  },
+  "Set": {
+    "prefix": "set",
+    "body": [
+      "set ${1:name} {",
+      "\ttype ${2:ipv4_addr}",
+      "\tflags ${3:interval}",
+      "\telements = { $0 }",
+      "}"
+    ],
+    "description": "Define a typed nftables set"
+  },
+  "Set (Dynamic with Timeout)": {
+    "prefix": "set-dynamic",
+    "body": [
+      "set ${1:name} {",
+      "\ttype ${2:ipv4_addr}",
+      "\tsize ${3:65535}",
+      "\tflags dynamic, timeout",
+      "\ttimeout ${4:1h}",
+      "}"
+    ],
+    "description": "Define a dynamic nftables set with size and timeout"
+  },
+  "Map": {
+    "prefix": "map",
+    "body": [
+      "map ${1:name} {",
+      "\ttype ${2:ipv4_addr} : ${3:verdict}",
+      "\telements = { $0 }",
+      "}"
+    ],
+    "description": "Define an nftables key-value map"
+  },
+  "Verdict Map (vmap)": {
+    "prefix": "vmap",
+    "body": ["${1:tcp dport} vmap {", "\t${2:22} : ${3:accept},", "\t$0", "}"],
+    "description": "Inline verdict map expression"
+  },
+  "Flowtable": {
+    "prefix": "flowtable",
+    "body": [
+      "flowtable ${1:fastpath} {",
+      "\thook ingress priority ${2:0}",
+      "\tdevices = { ${3:eth0}, ${4:eth1} }",
+      "}"
+    ],
+    "description": "Define a flowtable for fastpath offloading"
+  },
+  "Named Counter": {
+    "prefix": "counter-obj",
+    "body": ["counter ${1:name} {", "\tpackets ${2:0} bytes ${3:0}", "}"],
+    "description": "Define a named counter object"
+  },
+  "Named Quota": {
+    "prefix": "quota-obj",
+    "body": ["quota ${1:name} {", "\tover ${2:100} ${3:mbytes}", "}"],
+    "description": "Define a named quota object"
+  },
+  "Named Limit": {
+    "prefix": "limit-obj",
+    "body": [
+      "limit ${1:name} {",
+      "\trate ${2:10}/${3:second} burst ${4:5} packets",
+      "}"
+    ],
+    "description": "Define a named rate limit object"
+  },
+  "Connection Tracking State": {
+    "prefix": "ct state",
+    "body": ["ct state ${1:established,related} ${2:accept}"],
+    "description": "Match connection tracking state"
+  },
+  "CT Established/Related Accept": {
+    "prefix": "ct-established",
+    "body": [
+      "ct state established,related accept",
+      "ct state invalid drop",
+      "$0"
+    ],
+    "description": "Standard stateful firewall rules for established, related, and invalid packets"
+  },
+  "Interface Input Match (iifname)": {
+    "prefix": "iifname",
+    "body": ["iifname \"${1:eth0}\" $0"],
+    "description": "Match incoming interface by name"
+  },
+  "Interface Output Match (oifname)": {
+    "prefix": "oifname",
+    "body": ["oifname \"${1:eth0}\" $0"],
+    "description": "Match outgoing interface by name"
+  },
+  "Loopback Accept": {
+    "prefix": "iif lo",
+    "body": ["iif \"lo\" accept"],
+    "description": "Accept traffic on the loopback interface"
+  },
+  "TCP Destination Port": {
+    "prefix": "tcp dport",
+    "body": ["tcp dport ${1:22} ${2:accept}"],
+    "description": "Match TCP destination port"
+  },
+  "UDP Destination Port": {
+    "prefix": "udp dport",
+    "body": ["udp dport ${1:53} ${2:accept}"],
+    "description": "Match UDP destination port"
+  },
+  "IP Source Address": {
+    "prefix": "ip saddr",
+    "body": ["ip saddr ${1:192.168.1.0/24} ${2:accept}"],
+    "description": "Match IPv4 source address or prefix"
+  },
+  "IP Destination Address": {
+    "prefix": "ip daddr",
+    "body": ["ip daddr ${1:192.168.1.1} ${2:accept}"],
+    "description": "Match IPv4 destination address or prefix"
+  },
+  "IPv6 Source Address": {
+    "prefix": "ip6 saddr",
+    "body": ["ip6 saddr ${1:fe80::/10} ${2:accept}"],
+    "description": "Match IPv6 source address or prefix"
+  },
+  "IPv6 Destination Address": {
+    "prefix": "ip6 daddr",
+    "body": ["ip6 daddr ${1:fe80::/10} ${2:accept}"],
+    "description": "Match IPv6 destination address or prefix"
+  },
+  "ICMPv6 Essential Types": {
+    "prefix": "icmpv6-basic",
+    "body": [
+      "icmpv6 type { echo-request, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept"
+    ],
+    "description": "Accept essential ICMPv6 echo and Neighbor Discovery packets"
+  },
+  "ICMP Type": {
+    "prefix": "icmp type",
+    "body": ["icmp type ${1:echo-request} ${2:accept}"],
+    "description": "Match ICMPv4 message type"
+  },
+  "Limit Rate": {
+    "prefix": "limit rate",
+    "body": ["limit rate ${1:10}/${2:second} burst ${3:5} packets ${4:accept}"],
+    "description": "Rate-limit matching packets"
+  },
+  "Log Statement": {
+    "prefix": "log",
+    "body": ["log prefix \"${1:nft: }\" level ${2:info} $0"],
+    "description": "Log matching packets with prefix and syslog level"
+  },
+  "Masquerade": {
+    "prefix": "masquerade",
+    "body": ["oifname \"${1:eth0}\" masquerade"],
+    "description": "Masquerade outgoing traffic on an interface"
+  },
+  "SNAT": {
+    "prefix": "snat",
+    "body": ["snat to ${1:203.0.113.1}"],
+    "description": "Source NAT to a specific address"
+  },
+  "DNAT": {
+    "prefix": "dnat",
+    "body": ["dnat to ${1:192.168.1.10}:${2:8080}"],
+    "description": "Destination NAT (port forward) to an address and port"
+  },
+  "Redirect": {
+    "prefix": "redirect",
+    "body": ["redirect to :${1:8080}"],
+    "description": "Redirect traffic to a local port"
+  },
+  "Reject with ICMP": {
+    "prefix": "reject",
+    "body": ["reject with ${1:icmpx type port-unreachable}"],
+    "description": "Reject packet with an ICMP/TCP reset response"
+  },
+  "Rule Comment": {
+    "prefix": "comment",
+    "body": ["comment \"${1:description}\""],
+    "description": "Attach a comment to an nftables rule"
+  }
+}

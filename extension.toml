@@ -7,5 +7,5 @@ description = "nftables plugin for the Zed editor"
 repository = "https://git.bartoostveen.nl/bart/zeditor-nftables"
 
 [grammars.nftables]
-repository = "https://git.bartoostveen.nl/bart/zeditor-nftables"
-rev = "6c577a36fa710f26616c0de42992bfe4cbc503b7"
+repository = "file://."
+rev = "HEAD"

@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-nftables",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "nftables plugin for the Zed editor",
   "type": "module",
   "repository": {

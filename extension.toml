@@ -1,6 +1,6 @@
 id = "nftables"
 name = "nftables"
-version = "1.0.0"
+version = "1.1.0"
 schema_version = 1
 authors = ["Bart Oostveen <bart@bartoostveen.nl>"]
 description = "nftables plugin for the Zed editor"

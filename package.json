@@ -25,6 +25,9 @@
     "queries/*",
     "src/**"
   ],
+  "scripts": {
+    "generate": "tree-sitter generate"
+  },
   "devDependencies": {
     "tree-sitter": "^0.25.0",
     "tree-sitter-cli": "^0.27.1"

@@ -44,7 +44,11 @@
             programs.deadnix.enable = true;
             programs.keep-sorted.enable = true;
             programs.prettier.enable = true;
-            settings.formatter.prettier.excludes = [ "pnpm-lock.yaml" ];
+            settings.formatter.prettier.excludes = [
+              "pnpm-lock.yaml"
+              "src/grammar.json"
+              "src/node-types.json"
+            ];
             programs.clang-tidy.enable = true;
             settings.formatter.markdownlint = {
               command = pkgs.markdownlint-cli2;

@@ -13,7 +13,7 @@ importers:
         version: 0.25.1
       tree-sitter-cli:
         specifier: ^0.27.1
-        version: 0.27.2
+        version: 0.27.3
 
 packages:
 
@@ -25,8 +25,8 @@ packages:
     resolution: {integrity: sha512-LA4ZjwlnUblHVgq0oBF3Jl/6h/Nvs5fzBLwdEF4nuxnFdsfajde4WfxtJr3CaiH+F6ewcIB/q4jQ4UzPyid+CQ==}
     hasBin: true
 
-  tree-sitter-cli@0.27.2:
-    resolution: {integrity: sha512-uuqW/tbzkGaV5pJeNYI0OwixzpXg3Ozx3XH3DXhnSz8DCrvQp5JACLr4/0y9C5AfmL6irfLoTkvN1338m8UGYw==}
+  tree-sitter-cli@0.27.3:
+    resolution: {integrity: sha512-y3DOGnPU0zSEEyKRAr5gdJdmKxZ29l5tGjg0egOEt+Whcdsqdm2bEpDpEe3IEZspCXIYipu09dDpO+jMRH5RzQ==}
     engines: {node: '>=12.0.0'}
     hasBin: true
 
@@ -39,7 +39,7 @@ snapshots:
 
   node-gyp-build@4.8.4: {}
 
-  tree-sitter-cli@0.27.2: {}
+  tree-sitter-cli@0.27.3: {}
 
   tree-sitter@0.25.1:
     dependencies:

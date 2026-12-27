@@ -49,7 +49,6 @@
               "src/grammar.json"
               "src/node-types.json"
             ];
-            programs.clang-tidy.enable = true;
             settings.formatter.markdownlint = {
               command = pkgs.markdownlint-cli2;
               options = [ "--fix" ];
